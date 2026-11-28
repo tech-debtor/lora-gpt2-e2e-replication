@@ -1,0 +1,9 @@
+torch>=2.1
+transformers>=4.40
+datasets>=2.18
+matplotlib
+pandas
+future
+pytest
+loralib
+tabulate
