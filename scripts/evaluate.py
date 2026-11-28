@@ -32,6 +32,7 @@ def main():
     p.add_argument("--data_dir", default="data/e2e")
     p.add_argument("--metrics_dir", default="e2e-metrics")
     p.add_argument("--cache_dir", default="checkpoints")
+    p.add_argument("--no_score", action="store_true", help="only generate; score later with scripts/score.py")
     args = p.parse_args()
 
     device = "cuda" if torch.cuda.is_available() else "cpu"
@@ -47,6 +48,8 @@ def main():
     print(f"{args.name}: {len(groups)} test inputs, model={args.model}")
     model = load_eval_model(args.model, device, cache_dir=args.cache_dir)
     hyps = generate_all(model, tok, groups, hyp_path, length_penalty=args.length_penalty, num_beams=args.num_beams)
+    if args.no_score:
+        return
 
     ref_path = os.path.join(args.results_dir, "e2e_test_references.txt")
     scored_hyp_path = os.path.join(score_dir, f"{tag}_hyp.tmp")
