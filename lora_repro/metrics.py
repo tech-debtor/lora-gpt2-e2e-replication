@@ -20,8 +20,10 @@ def write_eval_files(groups, hyps, ref_path, hyp_path):
 
 
 def run_e2e_metrics(ref_path, hyp_path, metrics_dir="e2e-metrics"):
+    # stdin is detached: inside a notebook "!" command the inherited stdin is an interactive input
+    # stream, and the scorer's Java subprocesses can block on it indefinitely.
     out = subprocess.run([sys.executable, os.path.join(metrics_dir, "measure_scores.py"), "-p", ref_path, hyp_path],
-                         capture_output=True, text=True)
+                         stdin=subprocess.DEVNULL, capture_output=True, text=True)
     text = out.stdout + out.stderr
     scores = {k: float(v) for k, v in re.findall(r"(BLEU|NIST|METEOR|ROUGE_L|CIDEr):\s*([0-9.]+)", text.split("SCORES:")[-1])}
     if set(scores) != set(METRICS):
