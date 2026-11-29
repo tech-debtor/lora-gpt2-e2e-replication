@@ -1,8 +1,9 @@
 # LoRA from scratch: replicating Hu et al. (2021) on GPT-2 Medium / E2E NLG
 
 A from-scratch PyTorch replication of **[LoRA: Low-Rank Adaptation of Large Language Models](https://arxiv.org/abs/2106.09685)**
-(Hu et al., 2021) on the paper's GPT-2 Medium / E2E NLG Challenge setup, with extra experiments on efficiency,
-inference latency and catastrophic forgetting.
+(Hu et al., 2021) on the paper's GPT-2 Medium / E2E NLG Challenge setup. It reproduces the paper's accuracy,
+training-efficiency and inference-latency claims, and adds an experiment the paper does not run: how much general
+language ability the model loses after fine-tuning (catastrophic forgetting).
 
 The LoRA layers, the GPT-2 integration, the training loop, the beam search and the evaluation pipeline are written
 here. There is no `peft`, and `loralib` is only used in one test that checks checkpoint compatibility. Every component
@@ -44,7 +45,7 @@ The memory gap on GPT-2 Medium (1.9×) is much smaller than the paper's GPT-3 fi
 
 ## Additional experiments
 
-**1. Merged LoRA adds no inference latency.** Forward pass on GPT-2 Medium, batch size 1, 128 tokens, fp32, T4.
+**1. Merged LoRA adds no inference latency** (the paper's Section 4.1 claim). Forward pass on GPT-2 Medium, batch size 1, 128 tokens, fp32, T4.
 The three models were timed in interleaved rounds, 500 forward passes each, so GPU clock drift affects all of them equally:
 
 | | Median latency |
@@ -57,7 +58,7 @@ This confirms the paper's claim that merging removes LoRA's inference overhead. 
 in sequence and showed merged LoRA 3 ms *slower* than the base model, which is impossible since the merged model is
 identical. GPU clock drift was the cause, and the interleaved benchmark fixes it.
 
-**2. Forgetting: E2E fine-tuning costs general language ability.** WikiText-2 test perplexity (sliding window,
+**2. Forgetting: E2E fine-tuning costs general language ability** (not studied in the paper). WikiText-2 test perplexity (sliding window,
 1024 tokens of context, stride 512):
 
 | Model | WikiText-2 perplexity |
