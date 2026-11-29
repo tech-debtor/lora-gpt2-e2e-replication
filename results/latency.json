@@ -1,0 +1,24 @@
+{
+  "base": {
+    "median_ms": 36.68,
+    "mean_ms": 37.33,
+    "std_ms": 2.3
+  },
+  "lora_unmerged": {
+    "median_ms": 38.54,
+    "mean_ms": 38.52,
+    "std_ms": 2.4
+  },
+  "lora_merged": {
+    "median_ms": 36.66,
+    "mean_ms": 37.24,
+    "std_ms": 2.47
+  },
+  "setup": {
+    "gpu": "Tesla T4",
+    "batch_size": 1,
+    "seq_len": 128,
+    "dtype": "fp32",
+    "forwards_per_model": 500
+  }
+}

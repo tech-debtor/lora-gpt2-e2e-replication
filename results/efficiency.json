@@ -1,0 +1,23 @@
+{
+  "gpu": "Tesla T4 (16 GB), Colab free tier",
+  "lora_r4": {
+    "trainable_params": 393216,
+    "total_params": 355216384,
+    "peak_mem_gb": 4.65,
+    "train_tokens_per_sec": 3105,
+    "minutes_per_epoch": 12.5,
+    "val_loss_after_epoch_1": 1.2466,
+    "val_loss_after_epoch_5": 1.1632,
+    "saved_weights_mb": 1.6
+  },
+  "full_finetuning": {
+    "trainable_params": 354823168,
+    "total_params": 354823168,
+    "peak_mem_gb": 8.89,
+    "train_tokens_per_sec": 1400,
+    "minutes_per_epoch": 25.5,
+    "val_loss_after_epoch_1": 1.1239,
+    "saved_weights_mb_fp16": 710
+  },
+  "notes": "Same data, batch size 8, schedule and seed. Throughput is the mean over logged steps; full fine-tuning figures are from the first epoch of its run."
+}
