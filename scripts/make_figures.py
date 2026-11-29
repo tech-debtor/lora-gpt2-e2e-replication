@@ -19,8 +19,9 @@ import pandas as pd  # noqa: E402
 
 COLS = ["BLEU", "NIST", "METEOR", "ROUGE_L", "CIDEr"]
 PAPER = {"LoRA, paper (Table 3)": [70.4, 8.85, 46.8, 71.8, 2.53], "Full FT, paper (Table 3)": [68.2, 8.62, 46.2, 71.0, 2.47]}
-OURS = [("authors_lp0.9", "LoRA, authors' released checkpoint"), ("lora_lp0.9", "LoRA, ours"),
-        ("full_lp0.9", "Full FT, ours"), ("lora_lp0.8", "LoRA, ours, length penalty 0.8")]
+OURS = [("authors_lp0.9", "LoRA, authors' released checkpoint"), ("lora_lp0.9", "LoRA, ours (5 epochs)"),
+        ("lora_lp0.8", "LoRA, ours (5 epochs), length penalty 0.8"), ("sweep_r4_lp0.9", "LoRA, ours (1 epoch)"),
+        ("full_1ep_lp0.9", "Full FT, ours (1 epoch)")]
 
 
 def fmt(s):
@@ -33,7 +34,8 @@ def load_scores(results):
 
 def loss_curves(results, out):
     fig, ax = plt.subplots(1, 2, figsize=(11, 3.8))
-    for name, label in [("lora", "LoRA (r = 4)"), ("full", "Full fine-tuning")]:
+    for name, label in [("lora", "LoRA, r = 4 (5 epochs)"), ("full_1ep", "Full fine-tuning (1 epoch)"),
+                        ("sweep_r4", "LoRA, r = 4 (1 epoch)")]:
         path = os.path.join(results, "logs", f"{name}.csv")
         if not os.path.exists(path):
             continue
@@ -42,6 +44,7 @@ def loss_curves(results, out):
         ax[0].plot(t["step"], t["train_loss"], label=label, lw=1)
         ax[1].plot(v["step"], v["val_loss"], marker="o", label=label)
     ax[0].set_title("Training loss (includes label smoothing 0.1)")
+    ax[0].set_ylim(top=3.5)
     ax[1].set_title("Validation loss")
     for a in ax:
         a.set_xlabel("step")
@@ -90,13 +93,16 @@ def forgetting(results, out):
     if not os.path.exists(path):
         return None
     ppl = json.load(open(path))
-    labels = {"base": "GPT-2 Medium\n(no fine-tuning)", "authors": "LoRA\n(authors)", "lora": "LoRA\n(ours)",
-              "full": "Full FT\n(ours)"}
+    labels = {"base": ("GPT-2 Medium\n(no fine-tuning)", "#888780"),
+              "authors": ("LoRA, authors\n(5 epochs)", "#AFA9EC"),
+              "lora_5ep": ("LoRA, ours\n(5 epochs)", "#7F77DD"),
+              "lora_1ep": ("LoRA, ours\n(1 epoch)", "#534AB7"),
+              "full_1ep": ("Full FT, ours\n(1 epoch)", "#D85A30")}
     keys = [k for k in labels if k in ppl]
-    fig, ax = plt.subplots(figsize=(6.5, 3.6))
-    bars = ax.bar([labels[k] for k in keys], [ppl[k] for k in keys],
-                  color=["#888780", "#7F77DD", "#534AB7", "#D85A30"][:len(keys)])
+    fig, ax = plt.subplots(figsize=(8, 3.8))
+    bars = ax.bar([labels[k][0] for k in keys], [ppl[k] for k in keys], color=[labels[k][1] for k in keys])
     ax.bar_label(bars, fmt="%.1f")
+    ax.set_ylim(0, max(ppl[k] for k in keys) * 1.15)
     ax.set_ylabel("WikiText-2 test perplexity")
     ax.set_title("General language modelling after E2E fine-tuning (lower is better)")
     ax.grid(axis="y", alpha=0.3)
